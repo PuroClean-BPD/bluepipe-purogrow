@@ -28,7 +28,7 @@ const HeroSection = () => {
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border mb-8" style={{ background: 'hsl(var(--primary) / 0.08)', borderColor: 'hsl(var(--primary) / 0.2)' }}>
             <span className="w-2 h-2 rounded-full bg-accent" />
-            <span className="text-sm font-medium" style={{ color: 'hsl(var(--primary))' }}>Official PuroClean Marketing Partner</span>
+            <span className="text-sm font-medium" style={{ color: 'hsl(var(--primary))' }}>Proud Preferred PuroClean SPAR Partner</span>
           </div>
           
           <h1 className="font-bold leading-[1.06] mb-6">

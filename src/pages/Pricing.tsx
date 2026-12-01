@@ -33,65 +33,7 @@ import {
   Zap,
 } from "lucide-react";
 
-/* ─── SEO TIER DATA ─── */
-const seoTiers = [
-  {
-    name: "Builder SEO",
-    tagline: "Targeted local growth",
-    buildFee: 500,
-    monthly: 850,
-    firstMonth: 1350,
-    features: [
-      "Full Google Business Profile optimization",
-      "Reputation management system",
-      "Citation building",
-      "Monthly profile updates",
-      "5 keyword SEO targeting",
-      "On-page optimization",
-      "Local schema implementation",
-      "Geo-focused content",
-      "Press & backlink authority building",
-    ],
-    keywords: 5,
-    featured: false,
-  },
-  {
-    name: "Booster SEO",
-    tagline: "Accelerated market reach",
-    buildFee: 500,
-    monthly: 1350,
-    firstMonth: 1850,
-    features: [
-      "Everything in Builder",
-      "10 keyword SEO targeting",
-      "Expanded on-page optimization",
-      "Advanced geo-focused content",
-      "Higher authority backlinks",
-      "Semi-annual press releases",
-      
-    ],
-    keywords: 10,
-    featured: true,
-  },
-  {
-    name: "Dominator SEO",
-    tagline: "Total market domination",
-    buildFee: 500,
-    monthly: 2250,
-    firstMonth: 2750,
-    features: [
-      "Everything in Booster",
-      "15 keyword SEO targeting",
-      "Elite on-page optimization",
-      "High-frequency geo content",
-      "Aggressive backlink strategy",
-      "Quarterly press releases",
-      
-    ],
-    keywords: 15,
-    featured: false,
-  },
-];
+import { seoTiers, seoComparisonGroups } from "@/lib/seoPricing";
 
 /* ─── SOCIAL MEDIA DATA ─── */
 const socialTiers = [
@@ -100,29 +42,7 @@ const socialTiers = [
   { name: "Authority", posts: 20, price: 550, icon: Star },
 ];
 
-/* ─── COMPARISON TABLE FEATURES ─── */
-const comparisonRows: {
-  label: string;
-  icon: React.ElementType;
-  values: (string | boolean)[];
-}[] = [
-  { label: "GBP Optimization", icon: Globe, values: [true, true, true] },
-  { label: "Reputation Management", icon: Star, values: [true, true, true] },
-  { label: "Citation Building", icon: Link2, values: [true, true, true] },
-  { label: "Monthly Profile Updates", icon: FileText, values: [true, true, true] },
-  { label: "SEO Keywords Targeted", icon: Search, values: ["5", "10", "15"] },
-  { label: "On-Page Optimization", icon: MapPin, values: [true, true, true] },
-  { label: "Local Schema Implementation", icon: Globe, values: [true, true, true] },
-  { label: "Geo-Focused Content", icon: MapPin, values: ["Standard", "Advanced", "High-Frequency"] },
-  { label: "Backlink Authority Building", icon: Link2, values: ["Standard", "Higher", "Aggressive"] },
-  { label: "Press Releases", icon: Megaphone, values: [false, "Semi-Annual", "Quarterly"] },
-
-
-  { label: "Build Fee (one-time)", icon: DollarSign, values: ["$500", "$500", "$500"] },
-  { label: "Monthly Management", icon: BarChart3, values: ["$850/mo", "$1,350/mo", "$2,250/mo"] },
-];
-
-const fmt = (n: number) => `$${n.toLocaleString()}`;
+const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /* ─── COMPONENT ─── */
 const Pricing = () => {
@@ -157,113 +77,89 @@ const Pricing = () => {
           </div>
           <h2 className="text-foreground font-bold mb-3">Google Business Profile &amp; SEO Packages</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-sm lg:text-base leading-relaxed">
-            Combine Google Business Profile optimization with increasing levels of local SEO to dominate your service
-            area.
+            Every package is built on deliverables, not keyword counts: real content, real authority signals, and a Google Business Profile that works every day.
           </p>
         </div>
 
-        {/* Pricing cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
-          {seoTiers.map((tier, i) => (
-            <motion.div
-              key={tier.name}
-              className={`rounded-2xl p-6 border flex flex-col transition-all duration-300 ${
-                tier.featured
-                  ? "border-primary shadow-[0_0_0_1px_hsl(var(--primary)),0_16px_48px_-12px_hsla(210,100%,50%,0.18)] relative bg-card"
-                  : "card-elevated"
-              }`}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.08 }}
-            >
-              {tier.featured && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold whitespace-nowrap">
-                  Most Popular
-                </div>
-              )}
-
-              <h3 className="text-lg font-bold text-foreground mb-1">{tier.name}</h3>
-              <p className="text-xs text-muted-foreground mb-5">{tier.tagline}</p>
-
-              <div className="flex items-baseline gap-1 mb-1">
-                <span className="text-3xl font-bold text-foreground">{fmt(tier.monthly)}</span>
-                <span className="text-muted-foreground text-sm">/mo</span>
-              </div>
-              <p className="text-xs text-muted-foreground mb-6">
-                {fmt(tier.buildFee)} one-time build fee · First month {fmt(tier.firstMonth)}
-              </p>
-
-              <ul className="space-y-2.5 mb-7 flex-1">
-                {tier.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-foreground">
-                    <Check size={15} className="text-primary shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <Button variant={tier.featured ? "gradient" : "secondary-pill"} size="lg" className="w-full" asChild>
-                <Link to="/free-audit">
-                  Get Your Free Audit
-                  <ArrowRight size={16} className="ml-1" />
-                </Link>
-              </Button>
-            </motion.div>
+        <div className="relative max-w-4xl mx-auto mb-10 grid grid-cols-4 gap-2 text-center text-xs sm:text-sm font-semibold text-muted-foreground" aria-label="Package progression">
+          <div className="absolute top-3 inset-x-8 border-t border-border" aria-hidden="true" />
+          {["Foundation", "Growth", "Acceleration", "Domination"].map((step, i) => (
+            <div key={step} className="relative flex flex-col items-center gap-2">
+              <span className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs ${i === 2 ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border"}`}>{i + 1}</span>
+              <span>{step}</span>
+            </div>
           ))}
         </div>
 
-        {/* Comparison table */}
-        <motion.div
-          className="mt-16 rounded-2xl border bg-card overflow-hidden"
-          initial={{ opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="p-6 border-b">
-            <h3 className="text-lg font-bold text-foreground">Compare GBP &amp; SEO Packages</h3>
-            <p className="text-sm text-muted-foreground mt-1">See exactly what's included in each tier.</p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-secondary/50">
-                  <th className="text-left py-3 px-5 font-semibold text-foreground">Feature</th>
-                  {seoTiers.map((t) => (
-                    <th key={t.name} className="text-center py-3 px-4 font-semibold text-foreground whitespace-nowrap">
-                      {t.name}
-                    </th>
+        <div className="seo-pricing-grid grid auto-rows-fr md:grid-cols-2 xl:grid-cols-4 gap-6 mx-auto">
+          {seoTiers.map((tier) => (
+            <article key={tier.name} aria-label={`${tier.name} package`}
+              className={`seo-tier rounded-2xl border flex flex-col min-w-0 relative ${tier.featured ? "seo-tier-featured order-first md:order-none border-primary bg-card text-card-foreground" : tier.premium ? "seo-tier-premium order-none bg-dark-surface text-dark-surface-foreground border-dark-surface-muted" : "order-none bg-card text-card-foreground " + (tier.previous ? "border-primary/30" : "border-border")}`}>
+              {tier.featured && <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-4 py-1 bg-primary text-primary-foreground text-xs font-bold whitespace-nowrap border border-primary-foreground/30">Most Popular</div>}
+              <div className={`p-5 pt-7 rounded-t-2xl min-h-[106px] ${tier.featured ? "bg-pricing-brand text-primary-foreground" : tier.previous && !tier.premium ? "bg-primary/5" : ""}`}>
+                <h3 className="font-bold text-xl tracking-normal mb-1">{tier.name}</h3>
+                <p className={`text-xs ${tier.featured || tier.premium ? "opacity-90" : "text-muted-foreground"}`}>{tier.tagline}</p>
+              </div>
+              <div className="p-5 flex flex-col flex-1">
+                {tier.premium && <span className="text-premium-accent text-xs font-bold mb-3">Maximum Visibility</span>}
+                <div className="flex items-baseline gap-1 mb-2">
+                  <span className="text-4xl font-bold">{fmt(tier.monthly)}</span>
+                  <span className={`text-sm ${tier.premium ? "opacity-80" : "text-muted-foreground"}`}>/mo</span>
+                </div>
+                <p className={`text-xs mb-5 ${tier.premium ? "opacity-80" : "text-muted-foreground"}`}>
+                  {fmt(tier.buildFee)} one-time build fee · First month {fmt(tier.firstMonth)}
+                </p>
+                {tier.previous && <p className="text-sm font-semibold mb-4">Everything in {tier.previous}, plus:</p>}
+                <ul className="space-y-3 mb-7 flex-1">
+                  {tier.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 text-sm leading-relaxed">
+                      <Check size={16} aria-hidden="true" className={`shrink-0 mt-1 ${tier.premium ? "text-premium-accent" : "text-primary"}`} />
+                      <span>{feature.split(/(\d+\+?(?:\/mo)?)/g).map((part, i) => /\d/.test(part) ? <strong key={i}>{part}</strong> : part)}</span>
+                    </li>
                   ))}
+                </ul>
+                <Button variant={tier.featured ? "default" : "secondary-pill"} size="lg" className={`w-full px-3 rounded-full mt-auto ${tier.featured ? "bg-pricing-brand hover:bg-pricing-brand/90" : ""}`} asChild>
+                  <Link to="/free-audit">Get Your Free Audit <ArrowRight size={16} /></Link>
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-16 border-y border-border">
+          <div className="py-6">
+            <h3 className="text-lg font-bold text-foreground tracking-normal">Compare GBP &amp; SEO Packages</h3>
+          </div>
+          <div className="overflow-x-auto" role="region" aria-label="SEO package comparison" tabIndex={0}>
+            <table className="w-full min-w-[760px] table-fixed text-sm border-separate border-spacing-0">
+              <thead>
+                <tr>
+                  <th className="sticky left-0 z-20 bg-secondary text-left p-4 font-semibold text-foreground w-[200px] sm:w-[280px]">Feature</th>
+                  {seoTiers.map(t => <th key={t.name} className={`p-4 text-center font-semibold text-foreground ${t.featured ? "bg-primary/10" : "bg-secondary"}`}>{t.name.replace(" SEO", "")}</th>)}
                 </tr>
               </thead>
-              <tbody>
-                {comparisonRows.map((row, ri) => {
-                  const Icon = row.icon;
-                  return (
-                    <tr key={row.label} className={ri % 2 === 0 ? "" : "bg-secondary/30"}>
-                      <td className="py-3 px-5 flex items-center gap-2 text-foreground font-medium">
-                        <Icon size={14} className="text-muted-foreground shrink-0" />
-                        {row.label}
-                      </td>
-                      {row.values.map((v, vi) => (
-                        <td key={vi} className="text-center py-3 px-4">
-                          {v === true ? (
-                            <Check size={16} className="text-primary mx-auto" />
-                          ) : v === false ? (
-                            <span className="text-muted-foreground/40">—</span>
-                          ) : (
-                            <span className="text-foreground text-xs font-medium">{v}</span>
-                          )}
+              {seoComparisonGroups.map(group => (
+                <tbody key={group.category}>
+                  <tr><th scope="rowgroup" className="sticky left-0 z-10 bg-secondary px-4 py-2 text-left text-xs font-bold text-muted-foreground">{group.category}</th>{seoTiers.map(t => <td key={t.name} className={t.featured ? "bg-primary/10" : "bg-secondary"} />)}</tr>
+                  {group.rows.map(row => (
+                    <tr key={row.label}>
+                      <th scope="row" className="sticky left-0 z-10 bg-card border-b border-border py-3 px-4 text-left text-foreground font-medium">{row.label}</th>
+                      {row.values.map((v, i) => (
+                        <td key={i} className={`text-center py-3 px-4 border-b border-border ${i === 2 ? "bg-primary/5" : "bg-card"}`}>
+                          {v === true ? <><Check size={16} aria-hidden="true" className="text-primary mx-auto" /><span className="sr-only">Included</span></> : v === false ? <span className="text-muted-foreground" aria-label="Not included">—</span> : <span className={`text-foreground ${/\d/.test(v) ? "font-bold" : "font-medium"}`}>{v}</span>}
                         </td>
                       ))}
                     </tr>
-                  );
-                })}
-              </tbody>
+                  ))}
+                </tbody>
+              ))}
             </table>
           </div>
-        </motion.div>
+        </div>
+        <div className="text-center mt-8">
+          <p className="text-muted-foreground mb-5">Not sure which package fits? Every engagement starts with a free marketing audit.</p>
+          <Button variant="gradient" size="lg" asChild><Link to="/free-audit">Get Your Free Marketing Audit <ArrowRight size={16} /></Link></Button>
+        </div>
       </SectionWrapper>
 
 

@@ -24,3 +24,9 @@
 - [x] Small correction: retire membership JWT reads/signing; fresh staff password entry; approver transition guard; all-method broker denial; targeted evidence.
 
 - [x] Approved fresh native synthetic admin/editor/legacy sessions and deployed signed-in regression; secret-free ledger saved, all created QA codes revoked.
+
+# Pricing update
+
+- [x] Update four deliverable-based SEO tiers and comparison; preserve Social Media and Ads.
+- [x] Correct site-wide partnership/authority wording and remove SEO keyword counts.
+- [x] Verify pricing rules, layouts and audit buttons.

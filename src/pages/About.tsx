@@ -46,7 +46,7 @@ const About = () => {
                 So we built something different — a complete digital marketing system designed from the ground up for PuroClean franchise owners. Every strategy, every campaign, every optimization is tailored to help you generate more local restoration leads.
               </p>
               <p>
-                Today, we serve over 250 franchise locations as the official digital marketing partner for PuroClean, and we're just getting started.
+                Today, we serve over 250 franchise locations. Proud Preferred PuroClean SPAR Partner — and we're just getting started.
               </p>
             </div>
           </div>

@@ -16,7 +16,7 @@ const PartnershipSection = () => {
         <div>
           <p className="section-label">
             <Handshake size={16} className="inline mr-1.5 -mt-0.5" />
-            Official Partnership
+            Proud Preferred PuroClean SPAR Partner
           </p>
           <h2 className="font-bold text-foreground mb-6">
             BluePipe Digital{" "}
@@ -24,7 +24,7 @@ const PartnershipSection = () => {
             PuroClean
           </h2>
           <p className="text-muted-foreground text-lg mb-6 max-w-lg leading-relaxed">
-            BluePipe Digital is the official digital marketing technology partner for PuroClean. We provide franchise owners with the tools, systems, and expertise needed to dominate their local markets.
+            Proud Preferred PuroClean SPAR Partner. We provide franchise owners with the tools, systems, and expertise needed to dominate their local markets.
           </p>
           <p className="text-muted-foreground max-w-lg leading-relaxed">
             Our partnership means PuroClean franchise owners receive marketing strategies built specifically for the restoration industry — not generic, one-size-fits-all solutions.

@@ -36,6 +36,10 @@
 
     --radius: 0.75rem;
 
+    --premium-accent: 43 90% 65%;
+    --pricing-brand: 210 100% 40%;
+    --shadow-pricing: 0 18px 48px -16px hsl(var(--primary) / 0.32);
+
     --dark-surface: 220 40% 12%;
     --dark-surface-foreground: 220 20% 96%;
     --dark-surface-muted: 220 30% 18%;
@@ -212,5 +216,20 @@
   .lightbox-img:hover {
     transform: scale(1.02);
     filter: brightness(1.03);
+  }
+}
+
+@layer components {
+  .seo-tier { transition: transform 200ms ease, box-shadow 200ms ease; }
+  .seo-tier:hover { transform: translateY(-4px); }
+  .seo-tier-featured { box-shadow: var(--shadow-pricing); }
+  .seo-tier-premium { border-top: 3px solid hsl(var(--premium-accent)); }
+  @media (min-width: 1280px) {
+    .seo-tier-featured { transform: scale(1.04); }
+    .seo-tier-featured:hover { transform: scale(1.04) translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seo-tier { transition: none; }
+    .seo-tier:hover, .seo-tier-featured, .seo-tier-featured:hover { transform: none; }
   }
 }

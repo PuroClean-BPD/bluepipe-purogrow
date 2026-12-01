@@ -36,7 +36,7 @@ const Footer = () => {
               </span>
             </Link>
             <p className="text-sm max-w-xs leading-relaxed" style={{ color: 'hsl(var(--dark-surface-foreground) / 0.5)' }}>
-              The official digital marketing partner for PuroClean franchise owners.
+              Proud Preferred PuroClean SPAR Partner
             </p>
           </div>
 
@@ -65,7 +65,7 @@ const Footer = () => {
             © {new Date().getFullYear()} BluePipe Digital. All rights reserved.
           </p>
           <p className="text-sm" style={{ color: 'hsl(var(--dark-surface-foreground) / 0.35)' }}>
-            Official Marketing Partner of PuroClean
+            Proud Preferred PuroClean SPAR Partner
           </p>
         </div>
       </div>

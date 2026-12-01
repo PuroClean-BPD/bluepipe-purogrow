@@ -17,6 +17,8 @@ export default {
         satoshi: ["Satoshi", "sans-serif"],
       },
       colors: {
+        "premium-accent": "hsl(var(--premium-accent))",
+        "pricing-brand": "hsl(var(--pricing-brand))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

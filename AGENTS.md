@@ -13,3 +13,5 @@
 
 - Staff password entry uses the isolated monthly client and server staff-role readback; it never signs up or emails users, and transition guards preserve approver approval while real imports remain genuine-admin-only.
 - Fixture cleanup uses exact protected allowlists, real-admin audit-before-Auth bans and transactional client retirement; retained fixtures cannot authorize reads or new writes, and storage is never deleted.
+
+- Keep SEO pricing and comparison counts in a shared typed data module with concrete pricing tests; this prevents card/table deliverable drift.

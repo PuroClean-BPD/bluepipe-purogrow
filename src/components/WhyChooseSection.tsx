@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import InlineCTA from "./InlineCTA";
 
 const reasons = [
-  { icon: Shield, title: "Official PuroClean Partner", desc: "The only marketing company built with PuroClean's endorsement." },
+  { icon: Shield, title: "Proud Preferred PuroClean SPAR Partner", desc: "The only marketing company built with PuroClean's endorsement." },
   { icon: Zap, title: "Restoration-Specific", desc: "Strategies designed for the restoration industry, not generic marketing." },
   { icon: Users, title: "250+ Franchise Locations", desc: "Proven across hundreds of PuroClean franchise markets." },
   { icon: HeadphonesIcon, title: "Dedicated Support", desc: "A team that understands your business and speaks your language." },
