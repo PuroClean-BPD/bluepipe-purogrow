@@ -598,6 +598,260 @@ export type Database = {
           },
         ]
       }
+      os_activity_events: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          event_type: string
+          franchise_location: string | null
+          id: string
+          link_url: string | null
+          location_id: string | null
+          occurred_at: string
+          source: string
+          source_key: string
+          status: string | null
+          synced_at: string
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type: string
+          franchise_location?: string | null
+          id?: string
+          link_url?: string | null
+          location_id?: string | null
+          occurred_at: string
+          source: string
+          source_key: string
+          status?: string | null
+          synced_at?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type?: string
+          franchise_location?: string | null
+          id?: string
+          link_url?: string | null
+          location_id?: string | null
+          occurred_at?: string
+          source?: string
+          source_key?: string
+          status?: string | null
+          synced_at?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      os_daily_metrics: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+          location_id: string
+          metric_date: string
+          metric_key: string
+          synced_at: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          location_id?: string
+          metric_date: string
+          metric_key: string
+          synced_at?: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          location_id?: string
+          metric_date?: string
+          metric_key?: string
+          synced_at?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      os_prospects: {
+        Row: {
+          city_state: string | null
+          created_at: string
+          email: string | null
+          est_monthly_mrr: number | null
+          franchise_business: string
+          id: string
+          last_touch_date: string | null
+          next_action: string | null
+          next_follow_up_date: string | null
+          notes: string | null
+          owner_name: string | null
+          phone: string | null
+          sheet_row: number | null
+          source: string | null
+          source_key: string
+          stage: string | null
+          synced_at: string
+          target_package: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city_state?: string | null
+          created_at?: string
+          email?: string | null
+          est_monthly_mrr?: number | null
+          franchise_business: string
+          id?: string
+          last_touch_date?: string | null
+          next_action?: string | null
+          next_follow_up_date?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          sheet_row?: number | null
+          source?: string | null
+          source_key: string
+          stage?: string | null
+          synced_at?: string
+          target_package?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city_state?: string | null
+          created_at?: string
+          email?: string | null
+          est_monthly_mrr?: number | null
+          franchise_business?: string
+          id?: string
+          last_touch_date?: string | null
+          next_action?: string | null
+          next_follow_up_date?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          sheet_row?: number | null
+          source?: string | null
+          source_key?: string
+          stage?: string | null
+          synced_at?: string
+          target_package?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      os_revenue_snapshots: {
+        Row: {
+          active_subscriptions: number | null
+          client_slug: string | null
+          created_at: string
+          currency: string
+          customer_name: string | null
+          detail: NonNullable<Json>
+          id: string
+          mrr: number
+          package: string | null
+          past_due: boolean
+          snapshot_date: string
+          stripe_customer_id: string
+          subscription_status: string | null
+          synced_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_subscriptions?: number | null
+          client_slug?: string | null
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          detail?: NonNullable<Json>
+          id?: string
+          mrr?: number
+          package?: string | null
+          past_due?: boolean
+          snapshot_date: string
+          stripe_customer_id?: string
+          subscription_status?: string | null
+          synced_at?: string
+          updated_at?: string
+        }
+        Update: {
+          active_subscriptions?: number | null
+          client_slug?: string | null
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          detail?: NonNullable<Json>
+          id?: string
+          mrr?: number
+          package?: string | null
+          past_due?: boolean
+          snapshot_date?: string
+          stripe_customer_id?: string
+          subscription_status?: string | null
+          synced_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      os_sync_runs: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          error: string | null
+          finished_at: string | null
+          id: string
+          rows_received: number
+          rows_upserted: number
+          source: string
+          started_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          rows_received?: number
+          rows_upserted?: number
+          source: string
+          started_at?: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          rows_received?: number
+          rows_upserted?: number
+          source?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           client_slug: string | null

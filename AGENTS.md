@@ -17,3 +17,5 @@
 - Keep SEO pricing and comparison counts in a shared typed data module with concrete pricing tests; this prevents card/table deliverable drift.
 
 - Drafter staging must pass membership/revocation checks in both RPCs and staging triggers; keep owner management and all version transitions admin/approver-only as before, so a staging role cannot become owner authority.
+
+- Keep BluePipe OS in src/os with a lazy /os route and its own admin-only role check using monthlyClient; never modify monthly sign-in semantics or expose OS in public links. OS tables are authenticated admin-read only; os-ingest is the sole application writer and verifies the shared secret before accepting feed data.

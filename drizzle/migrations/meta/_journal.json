@@ -92,6 +92,13 @@
       "when": 1798334322966,
       "tag": "0012_monthly_drafter_role",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798336245830,
+      "tag": "0013_bluepipe_ai_os",
+      "breakpoints": true
     }
   ]
 }

@@ -35,4 +35,12 @@
 
 - [x] Save before-snapshots and exact rollback definitions; apply additive role/staging/index guards.
 - [x] Test and deploy monthly-admin and get-report-file only; 35 orchestration, 17 isolated SQL/rollback, and 12 existing monthly tests passed; live anonymous requests denied and before-snapshot rows unchanged. Authenticated drafter runtime awaits an authorized account/session.
-- [ ] Create Silver Spring and 25 November report records — explicitly deferred by user; requires an existing genuine staff session.
+- [x] Create Silver Spring and 25 November report records — verified December 27 under Bill's real admin session; no attached versions or files.
+
+# BluePipe AI OS — Phase 1A + 1B
+
+- [x] Verify rollback SHA and absence of OS tables; save monthly counts.
+- [x] Add five isolated admin-read OS tables and scoped rollback.
+- [x] Add, secure, test and deploy os-ingest; configure shared secret securely.
+- [x] Add private dark /os views, admin gate, read-only feeds and empty/loading states.
+- [x] Verify RLS, ingestion denials, dashboard, preservation and monthly regressions; source uses both skip markers. Hosted authorized ingestion awaits n8n's first approved batch; deployment ID/version are not exposed by available tools.
