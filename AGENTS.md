@@ -5,7 +5,7 @@
 - Keep all monthly database changes additive and retain data in down migrations; legacy production auth, public audits and existing reports must survive rollback.
 - Provision fixtures only through the local privileged test harness using reserved addresses and real Auth sessions; never expose a fixture endpoint, embed credentials, send email, or bypass browser authorization.
 - Only the server-gated monthly auth endpoint may send new monthly login emails; its database flag fails closed and existing auth semantics stay unchanged.
-- Monthly staging, owner provisioning, grants and transitions go only through admin-only `monthly-admin`; every DB mutation runs inside an admin-checked RPC that writes its audit row in the same transaction, staging uses a fenced per-request lease bound to a payload fingerprint and never deletes storage (orphans are audited); large reports upload directly to single-use private signed URLs and the server re-verifies size/sha256/type before the same commit RPC (avoids function memory limits); keeps writes audited and retries safe.
+- Monthly operations go through `monthly-admin`; admin retains all existing actions while drafter gets only create-report and three staging actions; every DB mutation runs inside its role-checked RPC with an atomic audit row, staging uses a fenced per-request lease bound to a payload fingerprint and never deletes storage (orphans are audited); large reports upload directly to single-use private signed URLs and the server re-verifies size/sha256/type before the same commit RPC (avoids function memory limits); keeps writes audited and retries safe.
 - Code login uses a secret-free Netlify cookie broker and independently secured Cloud RPCs; durable global/credential limits precede PBKDF2, and every owner request revalidates generation, expiry, scope and published state with fail-closed auditing.
 - Initial code-login commits require both deployment-skip markers; only a separately authorized Netlify deploy may expose the cookie broker.
 - Classify staff as synthetic by default in a protected staff column; only separately authorized human bootstrap may mark real staff, so synthetic admins cannot import real reports or stage real verifier scopes.
@@ -15,3 +15,5 @@
 - Fixture cleanup uses exact protected allowlists, real-admin audit-before-Auth bans and transactional client retirement; retained fixtures cannot authorize reads or new writes, and storage is never deleted.
 
 - Keep SEO pricing and comparison counts in a shared typed data module with concrete pricing tests; this prevents card/table deliverable drift.
+
+- Drafter staging must pass membership/revocation checks in both RPCs and staging triggers; keep owner management and all version transitions admin/approver-only as before, so a staging role cannot become owner authority.

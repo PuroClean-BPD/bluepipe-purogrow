@@ -31,8 +31,12 @@ Deno.serve(async (req) => {
   if (authError || !user.user) return reply({ error: "Unauthorized" }, 401);
   const { data: staff, error: staffError } =
     await client.rpc("monthly_staff_role");
-  if (staffError || !["admin", "approver", "editor"].includes(staff ?? ""))
+  if (staffError || !["admin", "approver", "editor", "drafter"].includes(staff ?? ""))
     return reply({ error: "Forbidden" }, 403);
+  if (staff === "drafter") {
+    const { data: stager, error } = await client.rpc("monthly_require_stager");
+    if (error || stager !== user.user.id) return reply({ error: "Forbidden" }, 403);
+  }
   let input;
   try {
     input = z

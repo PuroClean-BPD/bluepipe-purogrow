@@ -30,3 +30,9 @@
 - [x] Update four deliverable-based SEO tiers and comparison; preserve Social Media and Ads.
 - [x] Correct site-wide partnership/authority wording and remove SEO keyword counts.
 - [x] Verify pricing rules, layouts and audit buttons.
+
+# Monthly drafter role
+
+- [x] Save before-snapshots and exact rollback definitions; apply additive role/staging/index guards.
+- [x] Test and deploy monthly-admin and get-report-file only; 35 orchestration, 17 isolated SQL/rollback, and 12 existing monthly tests passed; live anonymous requests denied and before-snapshot rows unchanged. Authenticated drafter runtime awaits an authorized account/session.
+- [ ] Create Silver Spring and 25 November report records — explicitly deferred by user; requires an existing genuine staff session.

@@ -1,0 +1,4 @@
+role,user_id,synthetic,revoked_at
+admin,47954f6b-ccc8-47f9-a93b-e16935a9e326,False,
+admin,76a43a8c-0fc9-4a59-9bfc-7b7b7efb89d5,True,2026-11-11T00:26:58.663734+00:00
+editor,8a44551b-923c-436c-b0a7-212b8fa2c2f3,True,2026-11-11T00:26:59.239773+00:00

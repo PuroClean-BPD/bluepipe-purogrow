@@ -13,7 +13,11 @@ export type Out = { status: number; body: Record<string, unknown> };
 const ok = (body: Record<string, unknown>): Out => ({ status: 200, body });
 const err = (status: number, error: string): Out => ({ status, body: { error } });
 
-export const LIMITS = { html: 15_000_000, pdf: 30_000_000, content: 5_000_000 };
+export const LIMITS = { html: 30_000_000, pdf: 30_000_000, content: 5_000_000 };
+// Fail closed: the drafter never reaches storage/Auth administration for other actions.
+export const canRunAction = (role: unknown, action: unknown): boolean =>
+  role === 'admin' || (role === 'drafter' &&
+    ['create_report', 'stage_version', 'stage_upload_begin', 'stage_upload_commit'].includes(String(action)));
 const MIME = { html: 'text/html; charset=utf-8', pdf: 'application/pdf', content: 'application/json' } as const;
 const NAMES = { html: 'report.html', pdf: 'report.pdf', content: 'content.json' } as const;
 type Kind = keyof typeof NAMES;

@@ -20,18 +20,19 @@ export type Database = {
           actor: string | null
           at: string
           client_id: string | null
-          detail: Json
+          detail: NonNullable<Json>
           id: string
           ip: unknown
           target_id: string | null
           target_table: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor?: string | null
           at?: string
           client_id?: string | null
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           ip?: unknown
           target_id?: string | null
@@ -42,7 +43,7 @@ export type Database = {
           actor?: string | null
           at?: string
           client_id?: string | null
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           ip?: unknown
           target_id?: string | null
@@ -61,6 +62,7 @@ export type Database = {
           slug: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -101,6 +103,7 @@ export type Database = {
           reservation_window: string | null
           successful: boolean
         }
+        ComputedFields: never
         Insert: {
           credential_id?: string | null
           expires_at: string
@@ -135,6 +138,7 @@ export type Database = {
           used: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           used?: number
@@ -162,6 +166,7 @@ export type Database = {
           verifier: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_by: string
@@ -198,6 +203,7 @@ export type Database = {
           used: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           used?: number
@@ -215,6 +221,7 @@ export type Database = {
           client_id: string
           credential_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           credential_id: string
@@ -248,6 +255,7 @@ export type Database = {
           generation: number
           revoked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           credential_id: string
           digest: string
@@ -283,6 +291,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           grant_source: string
@@ -319,6 +328,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -342,6 +352,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -369,7 +380,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           created_by: string
-          dataset: Json
+          dataset: NonNullable<Json>
           dataset_sha256: string
           html_path: string
           id: string
@@ -381,11 +392,12 @@ export type Database = {
           state: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
           created_by: string
-          dataset: Json
+          dataset: NonNullable<Json>
           dataset_sha256: string
           html_path: string
           id?: string
@@ -401,7 +413,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           created_by?: string
-          dataset?: Json
+          dataset?: NonNullable<Json>
           dataset_sha256?: string
           html_path?: string
           id?: string
@@ -433,6 +445,7 @@ export type Database = {
           period_label: string
           period_start: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -467,6 +480,7 @@ export type Database = {
           code_real_access_enabled: boolean
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           auth_sending_enabled?: boolean
           code_real_access_enabled?: boolean
@@ -487,6 +501,7 @@ export type Database = {
           synthetic: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           revoked_at?: string | null
           revoked_by?: string | null
@@ -522,6 +537,7 @@ export type Database = {
           version: number
           version_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           base_path: string
@@ -591,6 +607,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_slug?: string | null
           created_at?: string
@@ -753,19 +770,32 @@ export type Database = {
         }
         Returns: string
       }
-      monthly_code_request_gate: { Args: never; Returns: boolean }
+      monthly_code_request_gate: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       monthly_grant: {
         Args: { cid: string; mrole: string; source: string; uid: string }
         Returns: string
       }
-      monthly_require_admin: { Args: never; Returns: string }
-      monthly_require_real_admin: { Args: never; Returns: string }
+      monthly_require_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      monthly_require_real_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      monthly_require_stager: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       monthly_revoke: { Args: { mid: string }; Returns: undefined }
       monthly_revoke_synthetic_staff: {
         Args: { p_reason: string; p_user: string }
         Returns: undefined
       }
-      monthly_staff_role: { Args: never; Returns: string }
+      monthly_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       monthly_stage_fingerprint: {
         Args: { p_bytes: Json; p_sums: Json }
         Returns: string

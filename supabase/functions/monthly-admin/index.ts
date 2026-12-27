@@ -1,10 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { type Deps, provisionOwner, stageUploadBegin, stageUploadCommit, stageVersion, type UploadDeps } from "./core.ts";
+import { canRunAction, type Deps, provisionOwner, stageUploadBegin, stageUploadCommit, stageVersion, type UploadDeps } from "./core.ts";
 import { disableFixture } from "./cleanup.ts";
 
-// Admin-only monthly portal operations. Caller must be a real signed-in monthly_staff admin.
+// Admin operations, plus four staging-only actions for signed-in monthly_staff drafters.
 // All DB mutations go through audited RPCs under the caller's own JWT (mutation + audit atomic).
 // The service credential is used only for private storage I/O and Auth Admin createUser.
 const BUCKET = "reports-private";
@@ -141,13 +141,19 @@ Deno.serve(async (req) => {
   });
   const { data: u, error: ue } = await caller.auth.getUser(auth.slice(7));
   if (ue || !u.user) return reply({ error: "Unauthorized" }, 401);
-  // Early gate only; every RPC re-checks admin role from auth.uid() in the database.
+  // Every RPC independently re-checks its required role from auth.uid().
   const { data: role } = await caller.rpc("monthly_staff_role");
-  if (role !== "admin") return reply({ error: "Forbidden" }, 403);
+  if (role !== "admin" && role !== "drafter") return reply({ error: "Forbidden" }, 403);
+  if (role === "drafter") {
+    const { data: stager, error } = await caller.rpc("monthly_require_stager");
+    if (error || stager !== u.user.id) return reply({ error: "Forbidden" }, 403);
+  }
 
   let p;
   try {
-    p = Action.safeParse(await req.json());
+    const input = await req.json();
+    if (!canRunAction(role, input?.action)) return reply({ error: "Forbidden" }, 403);
+    p = Action.safeParse(input);
   } catch {
     return reply({ error: "Invalid request" }, 400);
   }

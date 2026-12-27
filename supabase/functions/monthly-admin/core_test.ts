@@ -2,7 +2,7 @@
 // tested separately in scripts/monthly/lease.test.ts on a disposable local DB). No network, no real records,
 // no storage deletion. These are NOT authenticated hosted-runtime tests.
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { type Deps, provisionOwner, sha256, stageVersion } from './core.ts';
+import { canRunAction, LIMITS, type Deps, provisionOwner, sha256, stageVersion } from './core.ts';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const mk = (tag: string) => ({ html: enc(`<html><body>${tag}</body></html>`), pdf: enc(`%PDF-1.4 ${tag}`), content: enc(`{"tag":"${tag}"}`) });
@@ -250,5 +250,23 @@ Deno.test('upload path: changed bytes for the same request_id and oversize files
   const b = backend(); const { d } = uploadDeps(b); const id = crypto.randomUUID();
   await begin(d, id); b.clock.now += 1000;
   assertEquals((await begin(d, id, mk('other'))).status, 409);
-  assertEquals((await stageUploadBegin(d, { request_id: crypto.randomUUID(), report_id: REPORT, expected: await sumsOf(FILES), bytes: { ...bytesOf(FILES), html: 15_000_001 } })).status, 413);
+  assertEquals((await stageUploadBegin(d, { request_id: crypto.randomUUID(), report_id: REPORT, expected: await sumsOf(FILES), bytes: { ...bytesOf(FILES), html: 30_000_001 } })).status, 413);
+});
+
+for (const action of ['create_report', 'stage_version', 'stage_upload_begin', 'stage_upload_commit']) {
+  Deno.test(`drafter gate allows only staging: ${action}`, () => assertEquals(canRunAction('drafter', action), true));
+}
+for (const action of ['transition', 'grant', 'revoke', 'create_client', 'create_org', 'provision_owner', 'stage_owner_verifier', 'disable_synthetic_login', 'retire_synthetic_locations', 'unknown']) {
+  Deno.test(`drafter gate denies admin action: ${action}`, () => assertEquals(canRunAction('drafter', action), false));
+}
+Deno.test('action gate preserves admin, approver, editor and anonymous behaviour', () => {
+  assertEquals(canRunAction('admin', 'transition'), true);
+  for (const role of ['approver', 'editor', null, undefined]) assertEquals(canRunAction(role, 'create_report'), false);
+});
+Deno.test('signed-upload begin accepts exactly 30MB HTML and rejects above it', async () => {
+  assertEquals(LIMITS, { html: 30_000_000, pdf: 30_000_000, content: 5_000_000 });
+  const b = backend(); const { d } = uploadDeps(b);
+  const a = { request_id: crypto.randomUUID(), report_id: REPORT, expected: await sumsOf(FILES), bytes: { ...bytesOf(FILES), html: 30_000_000 } };
+  assertEquals((await stageUploadBegin(d, a)).status, 200);
+  assertEquals((await stageUploadBegin(d, { ...a, request_id: crypto.randomUUID(), bytes: { ...a.bytes, html: 30_000_001 } })).status, 413);
 });

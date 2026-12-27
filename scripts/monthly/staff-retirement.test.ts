@@ -15,7 +15,7 @@ let client = "",
   version = "";
 beforeAll(async () => {
   await db.exec(
-    "create role anon;create role authenticated;create role service_role;create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('unit.uid',true),'')::uuid$$;create schema storage;create table storage.objects(bucket_id text);alter table storage.objects enable row level security;",
+    "create role anon;create role authenticated;create role service_role;create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('unit.uid',true),'')::uuid$$;create table auth.users(id uuid,email text,banned_until timestamptz);create schema storage;create table storage.objects(bucket_id text);alter table storage.objects enable row level security;",
   );
   for (const f of readdirSync("drizzle/migrations")
     .filter((x) => x.endsWith(".sql"))

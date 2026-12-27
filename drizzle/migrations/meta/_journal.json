@@ -85,6 +85,13 @@
       "when": 1794359016385,
       "tag": "0011_monthly_reserved_fixture_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798334322966,
+      "tag": "0012_monthly_drafter_role",
+      "breakpoints": true
     }
   ]
 }
