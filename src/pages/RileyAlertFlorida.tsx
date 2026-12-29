@@ -12,9 +12,11 @@ import {
   CONSENT_CONTACT_RULES_WORDING,
   CONSENT_TEXT_WORDING,
   COVERAGE_NOTICE,
+  NOT_SAVED_MESSAGE,
   buildRileyAlertFloridaPayload,
   emptyFormState,
   formatUsPhone,
+  mapReceiverErrors,
   submitRileyAlertFloridaOptin,
   validateRileyAlertFloridaForm,
   type AlertHoursTimezone,
@@ -117,10 +119,21 @@ const RileyAlertFlorida = () => {
     setSubmitting(true);
     try {
       const payload = buildRileyAlertFloridaPayload(form);
-      await submitRileyAlertFloridaOptin(payload);
-      setSubmitted(true);
+      const result = await submitRileyAlertFloridaOptin(payload);
+      if (result.status === "saved") {
+        setSubmitted(true);
+        return;
+      }
+      if (result.status === "invalid") {
+        const mapped = mapReceiverErrors(result.errors);
+        setErrors(mapped);
+        if (mapped.form) setSubmitError(mapped.form);
+        scrollToFirstError(mapped);
+        return;
+      }
+      setSubmitError(NOT_SAVED_MESSAGE);
     } catch {
-      setSubmitError("We couldn't submit your request. Please try again. Your answers are still on this page.");
+      setSubmitError(NOT_SAVED_MESSAGE);
     } finally {
       setSubmitting(false);
     }
@@ -166,7 +179,7 @@ const RileyAlertFlorida = () => {
               </motion.div>
             ) : (
               <motion.form
-                className="rounded-2xl bg-card border border-border/60 p-6 sm:p-8 space-y-8 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_6px_16px_-6px_rgba(0,0,0,0.06)]"
+                className="relative rounded-2xl bg-card border border-border/60 p-6 sm:p-8 space-y-8 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_6px_16px_-6px_rgba(0,0,0,0.06)]"
                 onSubmit={handleSubmit}
                 noValidate
                 initial={{ opacity: 0, y: 8 }}
@@ -176,6 +189,22 @@ const RileyAlertFlorida = () => {
                 <div>
                   <h2 className="text-xl font-bold text-foreground mb-1">Florida Riley Alert request</h2>
                   <p className="text-sm text-muted-foreground">Required fields are marked with an asterisk.</p>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+                >
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={(e) => update("website", e.target.value)}
+                  />
                 </div>
 
                 <fieldset className="min-w-0 space-y-2" data-field="locations">
@@ -276,9 +305,9 @@ const RileyAlertFlorida = () => {
                         </button>
                       </div>
                       <div className="grid sm:grid-cols-2 gap-4">
-                        <div>
+                        <div data-field={`extraContacts.${index}.name`}>
                           <label className="form-label text-foreground" htmlFor={`extra-name-${index}`}>
-                            Name
+                            Name *
                           </label>
                           <input
                             id={`extra-name-${index}`}
@@ -289,7 +318,7 @@ const RileyAlertFlorida = () => {
                           />
                           <FieldError message={errors[`extraContacts.${index}.name`]} />
                         </div>
-                        <div>
+                        <div data-field={`extraContacts.${index}.role`}>
                           <label className="form-label text-foreground" htmlFor={`extra-role-${index}`}>
                             Role
                           </label>
@@ -301,9 +330,9 @@ const RileyAlertFlorida = () => {
                             onChange={(e) => updateExtraContact(index, { role: e.target.value })}
                           />
                         </div>
-                        <div>
+                        <div data-field={`extraContacts.${index}.mobile`}>
                           <label className="form-label text-foreground" htmlFor={`extra-mobile-${index}`}>
-                            Mobile
+                            Mobile *
                           </label>
                           <input
                             id={`extra-mobile-${index}`}
@@ -316,7 +345,7 @@ const RileyAlertFlorida = () => {
                           />
                           <FieldError message={errors[`extraContacts.${index}.mobile`]} />
                         </div>
-                        <div>
+                        <div data-field={`extraContacts.${index}.email`}>
                           <label className="form-label text-foreground" htmlFor={`extra-email-${index}`}>
                             Email
                           </label>
@@ -335,19 +364,36 @@ const RileyAlertFlorida = () => {
                   ))}
                 </div>
 
-                <div data-field="citiesAndZips">
-                  <label className="form-label text-foreground" htmlFor="cities-zips">
-                    Cities and ZIP codes served *
+                <div data-field="citiesServed">
+                  <label className="form-label text-foreground" htmlFor="cities-served">
+                    Cities served *
                   </label>
                   <textarea
-                    id="cities-zips"
-                    rows={4}
-                    className="form-input resize-y min-h-[112px]"
-                    placeholder="List the cities and ZIP codes your office serves"
-                    value={form.citiesAndZips}
-                    onChange={(e) => update("citiesAndZips", e.target.value)}
+                    id="cities-served"
+                    rows={3}
+                    className="form-input resize-y min-h-[88px]"
+                    placeholder="Davie, Naples"
+                    value={form.citiesServed}
+                    onChange={(e) => update("citiesServed", e.target.value)}
                   />
-                  <FieldError message={errors.citiesAndZips} />
+                  <p className="mt-1.5 text-xs text-muted-foreground">Separate cities with commas.</p>
+                  <FieldError message={errors.citiesServed} />
+                </div>
+
+                <div data-field="zipCodesServed">
+                  <label className="form-label text-foreground" htmlFor="zip-codes-served">
+                    ZIP codes served *
+                  </label>
+                  <textarea
+                    id="zip-codes-served"
+                    rows={3}
+                    className="form-input resize-y min-h-[88px]"
+                    placeholder="33314, 34102"
+                    value={form.zipCodesServed}
+                    onChange={(e) => update("zipCodesServed", e.target.value)}
+                  />
+                  <p className="mt-1.5 text-xs text-muted-foreground">Use 5-digit ZIP codes, separated by commas.</p>
+                  <FieldError message={errors.zipCodesServed} />
                 </div>
 
                 <fieldset className="min-w-0" data-field="alertHoursMode">
@@ -439,7 +485,7 @@ const RileyAlertFlorida = () => {
                   <div className="space-y-3">
                     {(
                       [
-                        { value: "fire_and_smoke", label: "Fire and smoke" },
+                        { value: "fire_smoke", label: "Fire and smoke" },
                         { value: "water", label: "Water" },
                       ] as const
                     ).map((option) => (
@@ -453,13 +499,16 @@ const RileyAlertFlorida = () => {
                       </label>
                     ))}
                   </div>
-                  <div className="mt-5 rounded-xl border border-dashed border-border bg-secondary/40 p-4">
+                  <div className="mt-5 rounded-xl border border-dashed border-border bg-secondary/40 p-4" data-field="biohazardAlerts">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Separate alert type</p>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <Checkbox
                         className={checkboxClassName}
-                        checked={form.alertTypes.includes("biohazard")}
-                        onCheckedChange={(checked) => toggleAlertType("biohazard", checked === true)}
+                        checked={form.biohazardAlerts}
+                        onCheckedChange={(checked) => {
+                          update("biohazardAlerts", checked === true);
+                          clearErrors("alertTypes");
+                        }}
                       />
                       <span className="text-sm text-foreground">Biohazard</span>
                     </label>
@@ -490,7 +539,7 @@ const RileyAlertFlorida = () => {
                 </fieldset>
 
                 {submitError && (
-                  <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3" role="alert">
+                  <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3" role="alert" data-field="form">
                     <AlertCircle size={18} className="text-destructive shrink-0 mt-0.5" />
                     <p className="text-sm text-foreground">{submitError}</p>
                   </div>

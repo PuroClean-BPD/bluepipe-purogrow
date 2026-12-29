@@ -1,7 +1,10 @@
 export const RILEY_FL_OPTIN_SOURCE = "puroclean.bluepipedigital.com/riley-alert-florida";
 
-export const RILEY_FL_OPTIN_WEBHOOK_PLACEHOLDER =
-  "https://placeholder.n8n.bluepipedigital.com/webhook/riley-alert-florida-optin";
+export const RILEY_FL_OPTIN_WEBHOOK_DEFAULT =
+  "https://bluepipedigital.app.n8n.cloud/webhook/riley-alert-florida-opt-in";
+
+// Must change whenever the displayed consent wording changes.
+export const FORM_VERSION = "fl-optin-2026-12-29";
 
 export const CONSENT_TEXT_WORDING =
   "I agree to receive automated Riley Alert texts from BluePipe Digital at the mobile numbers above, and I have permission from each person listed. Message frequency varies. Message and data rates may apply. Reply STOP to opt out.";
@@ -13,6 +16,8 @@ export const COVERAGE_NOTICE =
   "Riley Alert relies on public safety radio sources that are not available in every area and can change without notice. We will confirm your coverage before alerts begin. Riley Alert does not capture every incident.";
 
 export const CONFIRMATION_MESSAGE = "Thanks. We'll confirm your coverage and start date by email.";
+
+export const NOT_SAVED_MESSAGE = "Your entry was not saved. Please try again.";
 
 export const FLORIDA_RILEY_LOCATIONS = [
   "PuroClean Certified Restoration Specialists (Zephyrhills, FL)",
@@ -56,7 +61,7 @@ export const FLORIDA_RILEY_LOCATIONS = [
 
 export type FloridaRileyLocation = (typeof FLORIDA_RILEY_LOCATIONS)[number];
 
-export const ALERT_TYPE_VALUES = ["fire_and_smoke", "water", "biohazard"] as const;
+export const ALERT_TYPE_VALUES = ["fire_smoke", "water"] as const;
 export type AlertType = (typeof ALERT_TYPE_VALUES)[number];
 
 export const ALERT_HOURS_TIMEZONES = ["America/New_York", "America/Chicago"] as const;
@@ -77,61 +82,95 @@ export type RileyAlertFloridaFormState = {
   ownerEmail: string;
   ownerMobile: string;
   extraContacts: ExtraContactInput[];
-  citiesAndZips: string;
+  citiesServed: string;
+  zipCodesServed: string;
   alertHoursMode: AlertHoursMode | "";
   startTime: string;
   endTime: string;
   alertHoursTimezone: AlertHoursTimezone | "";
   alertHoursNotes: string;
   alertTypes: AlertType[];
+  biohazardAlerts: boolean;
   consentText: boolean;
   consentContactRules: boolean;
-};
-
-export type ExtraContactPayload = {
-  name: string;
-  role: string;
-  mobile: string;
-  mobile_e164: string;
-  email: string;
-};
-
-export type AlertHoursDetails = {
-  start_time: string;
-  end_time: string;
-  timezone: AlertHoursTimezone;
-  notes: string;
+  website: string;
 };
 
 export type RileyAlertFloridaPayload = {
-  submitted_at_utc: string;
-  submitted_at_local: string;
-  submitter_timezone: string;
   locations: string[];
   owner_name: string;
   owner_email: string;
   owner_mobile: string;
-  owner_mobile_e164: string;
-  extra_contacts: ExtraContactPayload[];
-  cities_and_zips: string;
-  alert_hours_mode: AlertHoursMode;
-  alert_hours_details: AlertHoursDetails | null;
+  cities_served: string;
+  zip_codes_served: string;
+  alert_hours?: "24/7";
+  alert_hours_start?: string;
+  alert_hours_end?: string;
   alert_types: AlertType[];
-  consent_text_accepted: true;
-  consent_text_wording: string;
-  consent_contact_rules_accepted: true;
-  consent_contact_rules_wording: string;
-  source: typeof RILEY_FL_OPTIN_SOURCE;
+  biohazard_alerts: boolean;
+  text_consent: boolean;
+  contact_rules: boolean;
+  text_consent_wording: string;
+  contact_rules_wording: string;
+  contact1_name?: string;
+  contact1_role?: string;
+  contact1_mobile?: string;
+  contact1_email?: string;
+  contact2_name?: string;
+  contact2_role?: string;
+  contact2_mobile?: string;
+  contact2_email?: string;
+  form_version: typeof FORM_VERSION;
+  website: string;
 };
+
+export type ReceiverFieldError = {
+  field: string;
+  message: string;
+};
+
+export type SubmitResult =
+  | { status: "saved" }
+  | { status: "invalid"; errors: ReceiverFieldError[] }
+  | { status: "not_saved" };
 
 export type FieldErrors = Record<string, string>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LOCATION_SET = new Set<string>(FLORIDA_RILEY_LOCATIONS);
+const ZIP_PATTERN = /^\d{5}$/;
+
+export const RECEIVER_FIELD_TO_FORM_FIELD: Record<string, string> = {
+  locations: "locations",
+  owner_name: "ownerName",
+  owner_email: "ownerEmail",
+  owner_mobile: "ownerMobile",
+  cities_served: "citiesServed",
+  zip_codes_served: "zipCodesServed",
+  alert_hours: "alertHoursMode",
+  alert_hours_start: "startTime",
+  alert_hours_end: "endTime",
+  alert_types: "alertTypes",
+  biohazard_alerts: "biohazardAlerts",
+  text_consent: "consentText",
+  contact_rules: "consentContactRules",
+  text_consent_wording: "consentText",
+  contact_rules_wording: "consentContactRules",
+  contact1_name: "extraContacts.0.name",
+  contact1_role: "extraContacts.0.role",
+  contact1_mobile: "extraContacts.0.mobile",
+  contact1_email: "extraContacts.0.email",
+  contact2_name: "extraContacts.1.name",
+  contact2_role: "extraContacts.1.role",
+  contact2_mobile: "extraContacts.1.mobile",
+  contact2_email: "extraContacts.1.email",
+  website: "website",
+  form: "form",
+};
 
 export function getRileyFlOptinWebhookUrl(): string {
   const fromEnv = (import.meta.env.VITE_RILEY_FL_OPTIN_WEBHOOK_URL as string | undefined)?.trim();
-  return fromEnv || RILEY_FL_OPTIN_WEBHOOK_PLACEHOLDER;
+  return fromEnv || RILEY_FL_OPTIN_WEBHOOK_DEFAULT;
 }
 
 export function digitsOnly(value: string): string {
@@ -156,24 +195,27 @@ export function formatUsPhone(value: string): string {
   return `(${national.slice(0, 3)}) ${national.slice(3, 6)}-${national.slice(6)}`;
 }
 
-export function toE164(digits10: string): string {
-  return `+1${digits10}`;
-}
-
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
 }
 
-export function extraContactHasAnyValue(contact: ExtraContactInput): boolean {
-  return Boolean(contact.name.trim() || contact.role.trim() || contact.mobile.trim() || contact.email.trim());
+export function splitCommaList(value: string): string[] {
+  return value
+    .split(/[,;\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
-export function formatLocalTimestamp(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const offsetMin = -date.getTimezoneOffset();
-  const sign = offsetMin >= 0 ? "+" : "-";
-  const abs = Math.abs(offsetMin);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+export function normalizeCommaList(value: string): string {
+  return splitCommaList(value).join(", ");
+}
+
+export function parseZipCodes(value: string): string[] {
+  return splitCommaList(value.replace(/\s+/g, ","));
+}
+
+export function extraContactWasAdded(contact: ExtraContactInput | undefined): boolean {
+  return Boolean(contact);
 }
 
 export function emptyFormState(): RileyAlertFloridaFormState {
@@ -183,15 +225,18 @@ export function emptyFormState(): RileyAlertFloridaFormState {
     ownerEmail: "",
     ownerMobile: "",
     extraContacts: [],
-    citiesAndZips: "",
+    citiesServed: "",
+    zipCodesServed: "",
     alertHoursMode: "",
     startTime: "",
     endTime: "",
     alertHoursTimezone: "",
     alertHoursNotes: "",
     alertTypes: [],
+    biohazardAlerts: false,
     consentText: false,
     consentContactRules: false,
+    website: "",
   };
 }
 
@@ -221,11 +266,12 @@ export function validateRileyAlertFloridaForm(form: RileyAlertFloridaFormState):
   }
 
   form.extraContacts.forEach((contact, index) => {
-    if (!extraContactHasAnyValue(contact)) return;
     if (!contact.name.trim()) {
       errors[`extraContacts.${index}.name`] = "Enter a name for this extra contact.";
     }
-    if (contact.mobile.trim() && !normalizeUsPhoneDigits(contact.mobile)) {
+    if (!contact.mobile.trim()) {
+      errors[`extraContacts.${index}.mobile`] = "Enter a mobile number for this extra contact.";
+    } else if (!normalizeUsPhoneDigits(contact.mobile)) {
       errors[`extraContacts.${index}.mobile`] = "Enter a valid 10-digit US mobile number.";
     }
     if (contact.email.trim() && !isValidEmail(contact.email)) {
@@ -233,8 +279,13 @@ export function validateRileyAlertFloridaForm(form: RileyAlertFloridaFormState):
     }
   });
 
-  if (!form.citiesAndZips.trim()) {
-    errors.citiesAndZips = "Enter the cities and ZIP codes served.";
+  if (!splitCommaList(form.citiesServed).length) {
+    errors.citiesServed = "List the cities you serve.";
+  }
+
+  const zips = parseZipCodes(form.zipCodesServed);
+  if (!zips.length || zips.some((zip) => !ZIP_PATTERN.test(zip))) {
+    errors.zipCodesServed = "List the 5-digit ZIP codes you serve.";
   }
 
   if (form.alertHoursMode !== "24/7" && form.alertHoursMode !== "set_hours") {
@@ -249,7 +300,7 @@ export function validateRileyAlertFloridaForm(form: RileyAlertFloridaFormState):
     }
   }
 
-  if (form.alertTypes.length === 0) {
+  if (form.alertTypes.length === 0 && !form.biohazardAlerts) {
     errors.alertTypes = "Select at least one alert type.";
   }
 
@@ -263,24 +314,26 @@ export function validateRileyAlertFloridaForm(form: RileyAlertFloridaFormState):
   return errors;
 }
 
-function payloadExtraContacts(contacts: ExtraContactInput[]): ExtraContactPayload[] {
-  return contacts.filter(extraContactHasAnyValue).slice(0, 2).map((contact) => {
-    const digits = contact.mobile.trim() ? normalizeUsPhoneDigits(contact.mobile) : null;
-    return {
-      name: contact.name.trim(),
-      role: contact.role.trim(),
-      mobile: digits ? formatUsPhone(digits) : "",
-      mobile_e164: digits ? toE164(digits) : "",
-      email: contact.email.trim(),
-    };
-  });
+function assignContactFields(
+  payload: RileyAlertFloridaPayload,
+  index: 1 | 2,
+  contact: ExtraContactInput,
+): void {
+  const digits = normalizeUsPhoneDigits(contact.mobile) ?? "";
+  if (index === 1) {
+    payload.contact1_name = contact.name.trim();
+    payload.contact1_role = contact.role.trim();
+    payload.contact1_mobile = digits;
+    payload.contact1_email = contact.email.trim();
+    return;
+  }
+  payload.contact2_name = contact.name.trim();
+  payload.contact2_role = contact.role.trim();
+  payload.contact2_mobile = digits;
+  payload.contact2_email = contact.email.trim();
 }
 
-export function buildRileyAlertFloridaPayload(
-  form: RileyAlertFloridaFormState,
-  now: Date = new Date(),
-  timeZone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
-): RileyAlertFloridaPayload {
+export function buildRileyAlertFloridaPayload(form: RileyAlertFloridaFormState): RileyAlertFloridaPayload {
   const ownerDigits = normalizeUsPhoneDigits(form.ownerMobile);
   if (!ownerDigits) {
     throw new Error("Owner mobile must be a valid 10-digit US number.");
@@ -288,56 +341,85 @@ export function buildRileyAlertFloridaPayload(
   if (form.alertHoursMode !== "24/7" && form.alertHoursMode !== "set_hours") {
     throw new Error("Alert hours mode is required.");
   }
-  if (!form.consentText || !form.consentContactRules) {
-    throw new Error("Both consent checkboxes must be accepted.");
-  }
 
-  const alertHoursDetails: AlertHoursDetails | null =
-    form.alertHoursMode === "set_hours"
-      ? {
-          start_time: form.startTime,
-          end_time: form.endTime,
-          timezone: form.alertHoursTimezone as AlertHoursTimezone,
-          notes: form.alertHoursNotes.trim(),
-        }
-      : null;
-
-  return {
-    submitted_at_utc: now.toISOString(),
-    submitted_at_local: formatLocalTimestamp(now),
-    submitter_timezone: timeZone,
+  const payload: RileyAlertFloridaPayload = {
     locations: [...form.locations],
     owner_name: form.ownerName.trim(),
     owner_email: form.ownerEmail.trim(),
-    owner_mobile: formatUsPhone(ownerDigits),
-    owner_mobile_e164: toE164(ownerDigits),
-    extra_contacts: payloadExtraContacts(form.extraContacts),
-    cities_and_zips: form.citiesAndZips.trim(),
-    alert_hours_mode: form.alertHoursMode,
-    alert_hours_details: alertHoursDetails,
+    owner_mobile: ownerDigits,
+    cities_served: normalizeCommaList(form.citiesServed),
+    zip_codes_served: parseZipCodes(form.zipCodesServed).join(", "),
     alert_types: ALERT_TYPE_VALUES.filter((type) => form.alertTypes.includes(type)),
-    consent_text_accepted: true,
-    consent_text_wording: CONSENT_TEXT_WORDING,
-    consent_contact_rules_accepted: true,
-    consent_contact_rules_wording: CONSENT_CONTACT_RULES_WORDING,
-    source: RILEY_FL_OPTIN_SOURCE,
+    biohazard_alerts: form.biohazardAlerts,
+    text_consent: form.consentText === true,
+    contact_rules: form.consentContactRules === true,
+    text_consent_wording: CONSENT_TEXT_WORDING,
+    contact_rules_wording: CONSENT_CONTACT_RULES_WORDING,
+    form_version: FORM_VERSION,
+    website: form.website,
   };
+
+  if (form.alertHoursMode === "24/7") {
+    payload.alert_hours = "24/7";
+  } else {
+    payload.alert_hours_start = form.startTime;
+    payload.alert_hours_end = form.endTime;
+  }
+
+  if (form.extraContacts[0]) assignContactFields(payload, 1, form.extraContacts[0]);
+  if (form.extraContacts[1]) assignContactFields(payload, 2, form.extraContacts[1]);
+
+  return payload;
+}
+
+export function mapReceiverErrors(errors: ReceiverFieldError[]): FieldErrors {
+  const mapped: FieldErrors = {};
+  errors.forEach((error) => {
+    const key = RECEIVER_FIELD_TO_FORM_FIELD[error.field] ?? error.field;
+    if (!mapped[key]) mapped[key] = error.message;
+  });
+  return mapped;
 }
 
 export async function submitRileyAlertFloridaOptin(
   payload: RileyAlertFloridaPayload,
   webhookUrl: string = getRileyFlOptinWebhookUrl(),
-): Promise<void> {
-  const response = await fetch(webhookUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Webhook responded with ${response.status}`);
+): Promise<SubmitResult> {
+  let response: Response;
+  try {
+    response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return { status: "not_saved" };
   }
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (response.status === 200 && body && typeof body === "object" && (body as { ok?: unknown }).ok === true) {
+    return { status: "saved" };
+  }
+
+  if (response.status === 400 && body && typeof body === "object") {
+    const errors = (body as { errors?: unknown }).errors;
+    if (Array.isArray(errors)) {
+      return {
+        status: "invalid",
+        errors: errors
+          .filter((item): item is ReceiverFieldError => Boolean(item && typeof item === "object" && "field" in item && "message" in item))
+          .map((item) => ({ field: String(item.field), message: String(item.message) })),
+      };
+    }
+  }
+
+  return { status: "not_saved" };
 }
