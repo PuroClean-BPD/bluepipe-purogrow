@@ -16,6 +16,7 @@ import PortalLogin from "./pages/portal/PortalLogin.tsx";
 import PortalDashboard from "./pages/portal/PortalDashboard.tsx";
 import Contact from "./pages/Contact.tsx";
 import Explainer from "./pages/Explainer.tsx";
+import RileyAlertFlorida from "./pages/RileyAlertFlorida.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const MonthlyPortal = lazy(() => import("./monthly/MonthlyPortal"));
@@ -47,6 +48,7 @@ const App = () => (
           <Route path="/portal/dashboard" element={<PortalDashboard />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/explainer" element={<Explainer />} />
+          <Route path="/riley-alert-florida" element={<RileyAlertFlorida />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
